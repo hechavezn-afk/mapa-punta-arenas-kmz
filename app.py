@@ -15,6 +15,13 @@ import streamlit as st
 import streamlit.components.v1 as components
 from finding_catalog import DEFAULT_FINDING_CATEGORIES
 
+FACTIBILIDADES_ALLOWED_USERS = {"HECTOR", "SEBASTIANSOTOMAYOR", "LUISGARRIDO"}
+FACTIBILIDADES_PATH = Path(__file__).parent / "factibilidades.json"
+try:
+    FACTIBILIDADES_DATA = json.loads(FACTIBILIDADES_PATH.read_text(encoding="utf-8"))
+except Exception:
+    FACTIBILIDADES_DATA = []
+
 
 st.set_page_config(page_title="Redes Edelmag Magallanes", page_icon="🌎", layout="wide", initial_sidebar_state="collapsed")
 
@@ -56,6 +63,7 @@ if PRACTICE_MODE and st.button("Salir de la práctica", key="exit_map_practice")
     st.query_params.pop("practice", None)
     st.rerun()
 CONFIG_MODE = not PRACTICE_MODE and is_config_user(st.session_state.get("map_login_user"))
+FACTIBILIDADES_MODE = (not PRACTICE_MODE and str(st.session_state.get("map_login_user", "")).strip().upper() in FACTIBILIDADES_ALLOWED_USERS)
 if CONFIG_MODE and st.query_params.get("admin") == "accounts":
     from supabase_accounts import render_account_admin
     render_account_admin()
@@ -127,6 +135,7 @@ body.map-panel-front .st-key-findings_panel:not(.finding-minimized):not(.tutoria
   }
 }
 iframe[title="st.iframe"] {position:absolute!important;inset:0!important;display:block!important;width:100vw!important;height:100dvh!important;max-height:100dvh!important;border:0!important}
+.factibility-toggle{background:rgba(132,75,20,.96)!important}.factibility-panel{position:absolute;z-index:1015;top:60px;right:12px;width:min(460px,calc(100vw - 24px));max-height:calc(100dvh - 82px);overflow:auto;padding:14px;background:rgba(255,255,255,.98);border:1px solid #dbe2ea;border-radius:13px;box-shadow:0 4px 18px #0004;color:#202124}.factibility-panel[hidden]{display:none!important}.factibility-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.factibility-head b{font-size:16px}.factibility-head button,.factibility-search button{border:1px solid #d5dde6;border-radius:8px;background:#fff;color:#344150;padding:8px 10px;font-weight:700;cursor:pointer}.factibility-search{display:flex;gap:6px;margin:10px 0}.factibility-search input{flex:1;min-width:0;padding:9px;border:1px solid #ccd6df;border-radius:8px;font-size:14px}.factibility-status{font-size:11px;color:#66727f;margin:6px 0}.factibility-results{display:grid;gap:7px}.factibility-card{border:1px solid #d5dde6;border-radius:9px;padding:9px;background:#fbfcfd}.factibility-card strong{display:block;color:#174f82}.factibility-card .fact-grid{display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;margin-top:5px;font-size:11px}.factibility-card .fact-grid span{overflow-wrap:anywhere}.factibility-card .fact-decision{font-weight:800;color:#087443}.factibility-card .fact-decision.rejected{color:#b3261e}.factibility-card button{margin-top:7px;border:1px solid #1f4e79;border-radius:7px;background:#1f4e79;color:#fff;padding:6px 8px;font-size:11px;font-weight:700;cursor:pointer}.popup-actions .factibility-popup-button{background:#fff3e0;border-color:#d28b2c;color:#824b13}
 </style>
 """, unsafe_allow_html=True)
 DATA_DIR = Path(__file__).parent
@@ -635,7 +644,7 @@ body:not(.tutorial-tool-step):not(.map-popup-active) :is(.review-panel,.survey-p
 #map-credit{position:absolute;z-index:1100;left:12px;bottom:88px;padding:3px 7px;border:1px solid rgba(255,255,255,.28);border-radius:6px;background:rgba(14,29,43,.62);color:#fff;font:10px Arial,sans-serif;letter-spacing:.02em;opacity:.78;text-shadow:0 1px 2px #0007;pointer-events:none;user-select:none}
 .user-map-settings{width:min(600px,calc(100vw - 24px))}.user-map-settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.user-map-settings-grid input[type=color]{height:38px;padding:3px}.user-map-setting-check{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:8px;border:1px solid #d4dce5;border-radius:8px;background:#f8fafc;font-size:13px}.user-map-setting-check input{width:17px;height:17px;accent-color:var(--map-accent,#1f4e79)}.user-map-settings-note{margin:2px 0 10px;color:#687584;font-size:11px;line-height:1.4}.user-map-settings-actions{display:flex;gap:8px;flex-wrap:wrap}.user-map-settings-actions button{flex:1;min-width:180px;padding:10px;border:1px solid #d4dce5;border-radius:8px;background:#fff;color:#344150;font-weight:750;cursor:pointer}.user-map-settings-actions #user-map-settings-save{background:var(--map-accent,#1f4e79);border-color:var(--map-accent,#1f4e79);color:#fff}.search-segments[hidden],.map-style[hidden]{display:none!important}
 @media(max-width:600px){.panel-side-right .panel:not(.is-hidden){left:auto;right:8px}.panel-side-right .panel-open{left:auto;right:8px}.tools-position-left #quick-actions{left:8px;top:76px}.tools-position-right #quick-actions{right:8px;top:76px}.panel-side-left.tools-position-left #quick-actions{left:calc(min(276px,100vw - 64px) + 16px)}.panel-side-right.tools-position-right #quick-actions{right:calc(min(276px,100vw - 64px) + 16px)}.panel-side-right #map-navpad{left:10px;right:auto}.user-map-settings-grid{grid-template-columns:1fr}}
-</style></head><body>
+</style><style>.factibility-toggle{background:rgba(132,75,20,.96)!important}.factibility-panel{position:absolute;z-index:1015;top:60px;right:12px;width:min(460px,calc(100vw - 24px));max-height:calc(100dvh - 82px);overflow:auto;padding:14px;background:rgba(255,255,255,.98);border:1px solid #dbe2ea;border-radius:13px;box-shadow:0 4px 18px #0004;color:#202124}.factibility-panel[hidden]{display:none!important}.factibility-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.factibility-head b{font-size:16px}.factibility-head button,.factibility-search button{border:1px solid #d5dde6;border-radius:8px;background:#fff;color:#344150;padding:8px 10px;font-weight:700;cursor:pointer}.factibility-search{display:flex;gap:6px;margin:10px 0}.factibility-search input{flex:1;min-width:0;padding:9px;border:1px solid #ccd6df;border-radius:8px;font-size:14px}.factibility-status{font-size:11px;color:#66727f;margin:6px 0}.factibility-results{display:grid;gap:7px}.factibility-card{border:1px solid #d5dde6;border-radius:9px;padding:9px;background:#fbfcfd}.factibility-card strong{display:block;color:#174f82}.factibility-card .fact-grid{display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;margin-top:5px;font-size:11px}.factibility-card .fact-grid span{overflow-wrap:anywhere}.factibility-card button{margin-top:7px;border:1px solid #1f4e79;border-radius:7px;background:#1f4e79;color:#fff;padding:6px 8px;font-size:11px;font-weight:700;cursor:pointer}.popup-actions .factibility-popup-button{background:#fff3e0;border-color:#d28b2c;color:#824b13}</style></head><body>
 <div id="map"></div><div id="map-credit" aria-hidden="true">By HChavez</div><div id="map-create-context" class="map-create-context" role="menu" aria-label="Crear en este punto" hidden><button type="button" role="menuitem" data-map-create="post">🟡 Crear poste aquí</button><button type="button" role="menuitem" data-map-create="finding">📍 Crear hallazgo aquí</button></div>
 
 
@@ -745,10 +754,17 @@ body:not(.tutorial-tool-step):not(.map-popup-active) :is(.review-panel,.survey-p
   <button class="review-toggle quick-action" id="review-toggle" type="button">📝 Revisar activos</button>
  <button type="button" class="finding-toggle quick-action" id="finding-toggle">🛠 Crear / revisar hallazgos</button>
   <button class="survey-toggle quick-action" id="survey-toggle" type="button" aria-expanded="false">✚ Crear plano</button>
+  <button class="factibility-toggle quick-action" id="factibility-toggle" type="button" aria-expanded="false" hidden>⚡ Factibilidades</button>
   <button class="admin-toggle quick-action" id="admin-toggle" type="button">⚙ Configuración</button>
   <button class="quick-action" id="logout-toggle" type="button">↪ Cerrar sesión</button>
  </div>
 </div>
+<aside class="factibility-panel" id="factibility-panel" hidden aria-label="Factibilidades">
+ <div class="factibility-head"><b>Factibilidades</b><button id="factibility-close" type="button" aria-label="Cerrar">×</button></div>
+ <p class="fieldpost-note">Consulta las solicitudes de factibilidad y su relación con el poste. Fuente: hoja “Datos para Oficio SEC”.</p>
+ <div class="factibility-search"><input id="factibility-query" placeholder="Buscar poste, aviso, cliente o dirección"><button id="factibility-search-button" type="button">Buscar</button></div>
+ <div class="factibility-status" id="factibility-status"></div><div class="factibility-results" id="factibility-results"></div>
+</aside>
 <div class="map-navpad" id="map-navpad" role="group" aria-label="Brújula del mapa">
   <button class="map-navpad-pan" id="map-navpad-pan" type="button" aria-label="Desplazar el mapa" title="Arrastra el centro para desplazar el mapa"></button>
   <div class="map-navpad-orbit"><button class="map-navpad-north" id="map-navpad-north" type="button" aria-label="Girar el mapa o restablecer el norte" title="Arrastra la N para girar. Pulsa para volver al norte.">N</button></div>
@@ -817,7 +833,7 @@ body:not(.tutorial-tool-step):not(.map-popup-active) :is(.review-panel,.survey-p
 
 <script>
 __MAP_PRESENTATION_JS__
-const CONFIG_MODE=__CONFIG_MODE__;
+const CONFIG_MODE=__CONFIG_MODE__;const FACTIBILIDADES_ENABLED=__FACTIBILIDADES_ENABLED__;const FACTIBILIDADES=__FACTIBILIDADES__;
 const LOGIN_USER=__LOGIN_USER__;
 const TUTORIAL_ACCOUNT=__TUTORIAL_ACCOUNT__;
 const PRACTICE_MODE=__PRACTICE_MODE__;
@@ -872,7 +888,7 @@ const savedCenter=mapUiState.center,validSavedCenter=Array.isArray(savedCenter)&
 const initialCenter=validSavedCenter?[Number(savedCenter[0]),Number(savedCenter[1])]:[-53.15,-70.92],savedZoom=Number(mapUiState.zoom),initialZoom=Number.isFinite(savedZoom)&&savedZoom>=1&&savedZoom<=19?savedZoom:10;
 const map=L.map('map',{preferCanvas:true,doubleClickZoom:false,rotate:true,bearing:Number(mapUiState.bearing)||0,rotateControl:false,shiftKeyRotate:false,pitchDrag:false,layers:[activeBaseLayer()]}).setView(initialCenter,initialZoom);
 map.on('popupopen',event=>{if(!isMobileLayout())return;const popup=event.popup;document.body.classList.add('map-popup-active');parentDocument.body.classList.add('map-popup-active');if(popup){const base=popup._mobileBaseOffset||L.point(popup.options.offset||[0,0]);popup._mobileBaseOffset=base;popup.options.offset=base.add([0,22]);popup.update()}});
-map.on('popupclose',()=>{document.body.classList.remove('map-popup-active','map-panel-front','finding-popup-muted');parentDocument.body.classList.remove('map-popup-active','map-panel-front')});
+map.on('popupclose',()=>{document.body.classList.remove('map-popup-active','map-panel-front','finding-popup-muted');parentDocument.body.classList.remove('map-popup-active','map-panel-front')});map.on('popupopen',event=>{const button=event.popup.getElement()?.querySelector('[data-fact-post]');if(button)button.onclick=()=>openFactibilityPanel(button.dataset.factPost||'')});
 document.addEventListener('click',event=>{if(!isMobileLayout())return;if(event.target?.closest?.('.panel:not(.is-hidden),.survey-panel:not([hidden]),.review-panel:not([hidden]),.fieldpost-panel:not([hidden]),.route-panel:not([hidden]),.st-key-findings_panel')){if(document.body.classList.contains('map-popup-active')){document.body.classList.add('map-panel-front','finding-popup-muted');parentDocument.body.classList.add('map-panel-front')}}else if(event.target?.closest?.('.leaflet-popup')){document.body.classList.remove('map-panel-front','finding-popup-muted');parentDocument.body.classList.remove('map-panel-front')}},true);
 const findingsLayer = L.layerGroup();
 const findingsHeat = L.layerGroup();
@@ -1042,7 +1058,12 @@ function feederFor(attrs={}){return attrs.ALIMENTADOR||attrs.ALIMENTADOR_ID||''}
 function substationFor(attrs={}){return attrs.SUBESTACION||attrs.SE||''}
 function canSelectFeature(layer,attrs={}){if(mapConfig.features?.assetSelection===false)return false;return layer==='Postes'||layer==='Subestaciones'||layer==='Cámaras'||(layer==='Equipos'&&['fuse','disconnect','recloser'].includes(symbolType(layer,attrs)))}
 function assetKey(coord,attrs={}){return String(attrs.POSTE_ID||attrs.IDENTIFICADOR_VNR||attrs.EQUIPO_ID||attrs.SE||'')+'|'+coord[0].toFixed(6)+','+coord[1].toFixed(6)}
-function popupActions(layer,attrs,coord){const maps='<a href="'+mapsPointUrl(coord)+'" target="_blank" rel="noopener noreferrer">↗ Ver en Maps</a>',coordinate='<button type="button" data-coord-format data-format="latlon" onclick="cycleCoordinateFormat(this)">Formato: Lat/Lon</button><button type="button" data-lat="'+coord[0]+'" data-lon="'+coord[1]+'" onclick="copyPopupCoordinates(this)">Copiar coordenadas</button>';if(!canSelectFeature(layer,attrs))return '<div class="popup-actions">'+maps+coordinate+'</div>';const key=assetKey(coord,attrs),selected=poleSelection.has(key);return '<div class="popup-actions">'+maps+coordinate+'<button type="button" data-pole-key="'+esc(key)+'" class="'+(selected?'selected':'')+'">'+(selected?'✓ Seleccionado':'＋ Seleccionar')+'</button></div>'}
+function factNorm(value){return String(value??'').trim().toUpperCase().replace(/\s+/g,'').replace(/^([0-9]{4}-[0-9]{3})$/, '1-$1')}
+function factForPost(value){const key=factNorm(value);return key?FACTIBILIDADES.filter(row=>factNorm(row.poste)===key):[]}
+function openFactibilityPanel(query=''){const panel=document.getElementById('factibility-panel');if(!panel)return;panel.hidden=false;document.getElementById('factibility-toggle')?.setAttribute('aria-expanded','true');const input=document.getElementById('factibility-query');if(query&&input)input.value=query;renderFactibilities()}
+function renderFactibilities(){const query=factNorm(document.getElementById('factibility-query')?.value||''),results=document.getElementById('factibility-results'),status=document.getElementById('factibility-status');if(!results||!status)return;let rows=FACTIBILIDADES;if(query){rows=rows.filter(row=>[row.poste,row.registro,row.aviso,row.nombre,row.direccion,row.tipo_empalme,row.decision].some(v=>factNorm(v).includes(query)))}rows=rows.slice(0,80);status.textContent=(query?rows.length+' resultado(s)':'Hay '+FACTIBILIDADES.length+' solicitudes con poste asociado')+(rows.length===80?' · muestra limitada a 80':'');results.replaceChildren();rows.forEach(row=>{const card=document.createElement('article');card.className='factibility-card';const title=document.createElement('strong');title.textContent='Poste '+(row.poste||'sin código')+' · Factibilidad '+(row.numero_factibilidad||row.registro||'');card.appendChild(title);const grid=document.createElement('div');grid.className='fact-grid';[['Aviso',row.aviso||row.registro],['Cliente',row.nombre],['Potencia',row.potencia],['Tipo de empalme',row.tipo_empalme],['Tensión',row.nivel_tension],['Fases',row.fases],['Alimentador',row.alimentador],['Estado',row.decision||'Sin informar'],['Dirección',row.direccion],['Solicitud',row.tipo_requerimiento]].forEach(([label,value])=>{if(value&&String(value)!=='0'){const span=document.createElement('span');span.innerHTML='<b>'+esc(label)+':</b> '+esc(value);grid.appendChild(span)}});card.appendChild(grid);const go=document.createElement('button');go.type='button';go.textContent='↗ Ir al poste';go.onclick=()=>focusFactPost(row.poste);card.appendChild(go);results.appendChild(card)})}
+function focusFactPost(code){const key=factNorm(code),candidate=pointAssets.find(asset=>asset.layer==='Postes'&&factNorm(asset.attrs?.IDENTIFICADOR_VNR||asset.attrs?.POSTE_ID||asset.name)===key);if(candidate){map.flyTo(candidate.coord,17,{duration:.6});map.once('moveend',()=>candidate.marker.openPopup())}else{document.getElementById('factibility-status').textContent='No se encontró ese poste en las capas cargadas: '+code}}
+function popupActions(layer,attrs,coord){const maps='<a href="'+mapsPointUrl(coord)+'" target="_blank" rel="noopener noreferrer">↗ Ver en Maps</a>',coordinate='<button type="button" data-coord-format data-format="latlon" onclick="cycleCoordinateFormat(this)">Formato: Lat/Lon</button><button type="button" data-lat="'+coord[0]+'" data-lon="'+coord[1]+'" onclick="copyPopupCoordinates(this)">Copiar coordenadas</button>',postCode=attrs.IDENTIFICADOR_VNR||attrs.POSTE_ID||'';if(!canSelectFeature(layer,attrs))return '<div class="popup-actions">'+maps+coordinate+'</div>';const key=assetKey(coord,attrs),selected=poleSelection.has(key),factCount=layer==='Postes'&&FACTIBILIDADES_ENABLED?factForPost(postCode).length:0,factButton=factCount?'<button type="button" class="factibility-popup-button" data-fact-post="'+esc(postCode)+'">⚡ Factibilidades ('+factCount+')</button>':'';return '<div class="popup-actions">'+maps+coordinate+factButton+'<button type="button" data-pole-key="'+esc(key)+'" class="'+(selected?'selected':'')+'">'+(selected?'✓ Seleccionado':'＋ Seleccionar')+'</button></div>'}
 function selectionRecord(layer,attrs,name,coord){const type=layer==='Postes'?'Poste':layer==='Subestaciones'?'SE':({fuse:'F',disconnect:'D',recloser:'R'}[symbolType(layer,attrs)]||'Equipo');const title=layer==='Subestaciones'?'SE'+substationNumber(attrs.SE)+' - SUBESTACION':layer==='Postes'?(attrs.IDENTIFICADOR_VNR||attrs.POSTE_ID||name):layer==='Equipos'?(attrs.DENOMINACION||attrs.EQUIPO_ID||name):name;const valid=v=>{const t=String(v??'').trim();return t&&!['0','#n/d','null','undefined'].includes(t.toLowerCase())?t:''},rawTension=valid(attrs.TIPO_TENSION_ID).toUpperCase(),red=['MT','BT'].includes(rawTension)?rawTension:['AMBAS','MT/BT','BT/MT'].includes(rawTension)?'MT y BT':'';return{type,title:valid(title),detail:layer==='Equipos'?valid(attrs.TIPO_LMDS):'',feeder:valid(feederFor(attrs)),substation:layer==='Subestaciones'?'':valid(substationFor(attrs)),red,phases:polePhases(attrs),power:valid(attrs.KVA),lat:Number(coord?.[0]),lon:Number(coord?.[1])}}
 function addAssetSelection(layer,attrs,name,coord){const key=assetKey(coord,attrs);if(poleSelection.has(key))return false;poleSelection.set(key,selectionRecord(layer,attrs,name,coord));poleSelectionRings.set(key,L.circleMarker(coord,{renderer:selectionRenderer,radius:13,color:'#087443',weight:3,fillOpacity:0,interactive:false}).addTo(map));return true}
 function removeAssetSelection(key){poleSelection.delete(key);const ring=poleSelectionRings.get(key);if(ring)map.removeLayer(ring);poleSelectionRings.delete(key)}
@@ -2208,7 +2229,8 @@ function initMovableToolsButton(){
   new MutationObserver(paint).observe(root,{attributes:true,attributeFilter:['data-open']});
   paint();
 }
-initSurveyProjects();initPoleNetworkNotes();initMovableToolsButton();initTutorial();
+function initFactibilities(){const toggle=document.getElementById('factibility-toggle'),panel=document.getElementById('factibility-panel'),close=document.getElementById('factibility-close'),search=document.getElementById('factibility-search-button'),input=document.getElementById('factibility-query');if(!toggle||!FACTIBILIDADES_ENABLED)return;toggle.hidden=false;toggle.onclick=()=>{panel.hidden=!panel.hidden;toggle.setAttribute('aria-expanded',String(!panel.hidden));if(!panel.hidden)renderFactibilities()};close.onclick=()=>{panel.hidden=true;toggle.setAttribute('aria-expanded','false')};search.onclick=renderFactibilities;input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();renderFactibilities()}}}
+initSurveyProjects();initPoleNetworkNotes();initMovableToolsButton();initFactibilities();initTutorial();
 for(const id of ['review-panel','survey-panel','fieldpost-panel'])installSheetGrip(document.getElementById(id));
 </script></body></html>"""
 
@@ -2230,6 +2252,8 @@ def build_map_html(config_mode: bool, template_version: str, login_user: str, pr
         .replace("__LOGIN_USER__", json.dumps("PRACTICA" if practice_mode else login_user))
         .replace("__TUTORIAL_ACCOUNT__", json.dumps(login_user))
         .replace("__PRACTICE_MODE__", json.dumps(practice_mode))
+        .replace("__FACTIBILIDADES__", json.dumps(FACTIBILIDADES_DATA if FACTIBILIDADES_MODE else [], ensure_ascii=False, separators=(",", ":")))
+        .replace("__FACTIBILIDADES_ENABLED__", json.dumps(FACTIBILIDADES_MODE))
     )
 
 
