@@ -18,7 +18,7 @@ from finding_catalog import DEFAULT_FINDING_CATEGORIES
 FACTIBILIDADES_ALLOWED_USERS = {"HECTOR", "SEBASTIANSOTOMAYOR", "LUISGARRIDO"}
 FACTIBILIDADES_PATH = Path(__file__).parent / "factibilidades.json"
 try:
-    FACTIBILIDADES_DATA = json.loads(FACTIBILIDADES_PATH.read_text(encoding="utf-8"))
+    FACTIBILIDADES_DATA = json.loads(FACTIBILIDADES_PATH.read_text(encoding="utf-8-sig"))
 except Exception:
     FACTIBILIDADES_DATA = []
 
